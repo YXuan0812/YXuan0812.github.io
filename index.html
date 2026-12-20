@@ -3,7 +3,15 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>给x的时光胶囊</title>
+    <title>给萱萱的时光胶囊</title>
+    <meta name="description" content="这里封存着儇儇和萱萱共同的记忆，一路以来的点点滴滴，都值得珍藏。">
+    <meta name="theme-color" content="#9b59b6">
+    <meta name="robots" content="noindex, nofollow">
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.92em' font-size='88'%3E%F0%9F%92%9C%3C/text%3E%3C/svg%3E">
+
+    <meta property="og:type" content="website">
+    <meta property="og:title" content="给萱萱的时光胶囊">
+    <meta property="og:description" content="山谷入夜，银河发车。这里封存着我们的故事。">
     <style>
         * { box-sizing: border-box; font-family: 'Segoe UI', 'Microsoft YaHei', sans-serif; }
         body {
@@ -115,6 +123,25 @@
             display: block;
             margin-bottom: 8px;
         }
+        .preview-overlay .overlay-btn {
+            margin-top: 16px;
+            background: #9b59b6;
+            color: #fff;
+            border: none;
+            padding: 11px 26px;
+            border-radius: 30px;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            font-family: inherit;
+            letter-spacing: 0.5px;
+            transition: background 0.2s, transform 0.2s, box-shadow 0.2s;
+        }
+        .preview-overlay .overlay-btn:hover {
+            background: #8e44ad;
+            transform: translateY(-2px);
+            box-shadow: 0 6px 16px rgba(155, 89, 182, 0.35);
+        }
 
         /* ===== 时间轴样式 ===== */
         .timeline {
@@ -146,6 +173,214 @@
             width: 100%; max-height: 220px; object-fit: cover; border-radius: 12px;
             margin-top: 12px; border: 1px solid #eee;
         }
+
+        /* ===== 图片占位符（真实图片到位前先占个座） ===== */
+        .img-placeholder {
+            margin-top: 12px;
+            padding: 22px 18px;
+            border: 2px dashed #c39bd3;
+            border-radius: 12px;
+            background: linear-gradient(135deg, #faf3ff 0%, #f1e4fb 100%);
+            text-align: center;
+            color: #6c3b7a;
+            position: relative;
+        }
+        .img-placeholder .ph-icon {
+            display: block;
+            font-size: 30px;
+            line-height: 1;
+            margin-bottom: 10px;
+        }
+        .img-placeholder .ph-title {
+            font-size: 14.5px;
+            font-weight: 700;
+            line-height: 1.55;
+            margin-bottom: 6px;
+            color: #5e2d70;
+        }
+        .img-placeholder .ph-joke {
+            font-size: 12.5px;
+            line-height: 1.65;
+            color: #8e6aa3;
+        }
+        .img-placeholder .ph-badge {
+            display: inline-block;
+            margin-top: 10px;
+            font-size: 11px;
+            padding: 2px 10px;
+            border-radius: 20px;
+            background: rgba(155, 89, 182, 0.15);
+            color: #8e44ad;
+            letter-spacing: 0.5px;
+        }
+        /* 限时试看（未输密码）时，照片只露一个锁 */
+        .img-placeholder.photo-need-pwd {
+            background: #f4eef9;
+            border: 2px solid #e2d5ee;
+            padding: 34px 18px;
+        }
+        .img-placeholder.photo-need-pwd > * { display: none; }
+        .img-placeholder.photo-need-pwd::after {
+            content: "🔒 照片要输入密码后才能看哦";
+            font-size: 13px;
+            font-weight: 600;
+            color: #9b86ab;
+            letter-spacing: 0.5px;
+        }
+        .timeline-item img.photo-locked {
+            filter: blur(8px);
+            opacity: 0.5;
+            pointer-events: none;
+            user-select: none;
+        }
+
+        /* ===== 进入时间轴的过渡加载动画 ===== */
+        #loadingOverlay {
+            display: none;
+            position: fixed;
+            inset: 0;
+            z-index: 2000;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            padding: 24px;
+            text-align: center;
+            background: radial-gradient(circle at 50% 35%, #7b3fa0 0%, #3d1d55 55%, #1f1029 100%);
+            color: #fff;
+        }
+        #loadingOverlay.active { display: flex; }
+        .loader { position: relative; width: 96px; height: 96px; margin-bottom: 26px; }
+        .loader-spin {
+            position: absolute; inset: 0; border-radius: 50%;
+            border: 4px solid rgba(255, 255, 255, 0.18);
+            border-top-color: #f7c8f0;
+            border-right-color: #d59be8;
+            animation: loaderSpin 0.9s linear infinite;
+        }
+        .loader-emoji {
+            position: absolute; inset: 0; display: flex;
+            justify-content: center; align-items: center;
+            font-size: 40px;
+            animation: loaderBob 1s ease-in-out infinite;
+        }
+        @keyframes loaderSpin { to { transform: rotate(360deg); } }
+        @keyframes loaderBob {
+            0%, 100% { transform: translateY(-3px) scale(1); }
+            50% { transform: translateY(3px) scale(1.08); }
+        }
+        .loader-title {
+            font-size: 19px;
+            font-weight: 700;
+            letter-spacing: 1.5px;
+            margin-bottom: 10px;
+            text-shadow: 0 2px 12px rgba(0, 0, 0, 0.35);
+            animation: loaderPulse 1.4s ease-in-out infinite;
+        }
+        @keyframes loaderPulse { 0%, 100% { opacity: 0.85; } 50% { opacity: 1; } }
+        .loader-sub {
+            font-size: 13px;
+            letter-spacing: 0.5px;
+            color: rgba(255, 255, 255, 0.78);
+        }
+        .loader-bar {
+            width: 200px; height: 6px; margin-top: 24px;
+            border-radius: 6px; overflow: hidden;
+            background: rgba(255, 255, 255, 0.18);
+        }
+        .loader-bar i {
+            display: block; height: 100%; width: 0;
+            border-radius: 6px;
+            background: linear-gradient(90deg, #f6d5ff, #ffffff);
+            animation: loaderFill 5s linear forwards;
+        }
+        @keyframes loaderFill { to { width: 100%; } }
+
+        /* 加载结束后原地等待：手动确认区 */
+        .loader-confirm {
+            display: none;
+            margin-top: 30px;
+            flex-direction: column;
+            align-items: center;
+            animation: confirmFadeIn 0.45s ease both;
+        }
+        #loadingOverlay.done .loader-confirm { display: flex; }
+        #loadingOverlay.done .loader-spin { animation: none; opacity: 0.35; }
+        #loadingOverlay.done .loader-emoji { animation: none; }
+        @keyframes confirmFadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .confirm-tip {
+            margin: 0 0 6px;
+            font-size: 14px;
+            line-height: 1.7;
+            color: rgba(255, 255, 255, 0.92);
+            letter-spacing: 0.5px;
+        }
+        .confirm-sub {
+            margin: 0 0 4px;
+            font-size: 12px;
+            color: rgba(255, 255, 255, 0.55);
+        }
+        .confirm-note {
+            margin: 0 0 20px;
+            font-size: 11px;
+            color: rgba(255, 255, 255, 0.45);
+            letter-spacing: 0.3px;
+        }
+        .confirm-btn-row {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 12px;
+        }
+        #readyBtn, #skipReadyBtn {
+            border-radius: 30px;
+            padding: 12px 26px;
+            font-size: 14px;
+            font-weight: 700;
+            font-family: inherit;
+            letter-spacing: 0.5px;
+            cursor: pointer;
+            transition: all 0.25s;
+        }
+        #readyBtn {
+            background: linear-gradient(135deg, #ffffff, #f6d5ff);
+            color: #5e2d70;
+            border: none;
+            box-shadow: 0 8px 22px rgba(0, 0, 0, 0.3);
+        }
+        #readyBtn:hover { transform: translateY(-2px); box-shadow: 0 10px 26px rgba(246, 213, 255, 0.35); }
+        #skipReadyBtn {
+            background: transparent;
+            color: rgba(255, 255, 255, 0.85);
+            border: 2px solid rgba(255, 255, 255, 0.35);
+        }
+        #skipReadyBtn:hover { border-color: rgba(255, 255, 255, 0.8); color: #fff; }
+
+        /* ===== 页面内「返回输入密码」按钮 ===== */
+        #returnToLoginBtn {
+            display: block;
+            margin: 18px auto 6px;
+            background: transparent;
+            color: #9b59b6;
+            border: 2px solid #dcc4ec;
+            padding: 10px 26px;
+            border-radius: 30px;
+            font-size: 13.5px;
+            font-weight: 600;
+            letter-spacing: 0.5px;
+            cursor: pointer;
+            font-family: inherit;
+            transition: all 0.25s;
+        }
+        #returnToLoginBtn:hover {
+            background: #9b59b6;
+            border-color: #9b59b6;
+            color: #fff;
+            transform: translateY(-2px);
+            box-shadow: 0 6px 16px rgba(155, 89, 182, 0.3);
+        }
         .timeline-item::after {
             content: ''; position: absolute; width: 24px; height: 24px;
             background-color: white; border: 5px solid #9b59b6;
@@ -153,6 +388,13 @@
         }
         .timeline-item:nth-child(odd)::after { right: -12px; }
         .timeline-item:nth-child(even)::after { left: -12px; border-color: #8e44ad; }
+
+        /* ===== 解锁时的淡入 ===== */
+        @keyframes contentFadeIn {
+            from { opacity: 0; transform: translateY(14px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        #hiddenContent.shown { animation: contentFadeIn 0.55s ease both; }
 
         /* ===== 修改日志弹窗样式 ===== */
         #changelogBtn {
@@ -456,6 +698,193 @@
                 padding: 8px 14px !important;
                 font-size: 12px !important;
             }
+
+            /* 图片占位符小屏紧凑版 */
+            .img-placeholder {
+                padding: 16px 12px !important;
+                border-radius: 10px !important;
+                margin-top: 8px !important;
+            }
+            .img-placeholder .ph-icon { font-size: 26px !important; margin-bottom: 6px !important; }
+            .img-placeholder .ph-title { font-size: 13px !important; }
+            .img-placeholder .ph-joke { font-size: 12px !important; line-height: 1.55 !important; }
+            .img-placeholder .ph-badge { font-size: 10.5px !important; }
+
+            /* 加载动画小屏适配 */
+            .loader { width: 80px !important; height: 80px !important; margin-bottom: 20px !important; }
+            .loader-emoji { font-size: 32px !important; }
+            .loader-title { font-size: 16px !important; letter-spacing: 1px !important; }
+            .loader-sub { font-size: 12px !important; padding: 0 12px !important; }
+            .loader-bar { width: 160px !important; }
+
+            /* 返回密码按钮小屏适配 */
+            #returnToLoginBtn { padding: 9px 20px !important; font-size: 12.5px !important; margin-top: 14px !important; }
+
+            /* 加载完成后的手动确认区小屏适配 */
+            .loader-confirm { margin-top: 22px !important; padding: 0 6px !important; }
+            .confirm-tip { font-size: 12.5px !important; }
+            .confirm-sub { font-size: 11.5px !important; margin-bottom: 4px !important; }
+            .confirm-note { font-size: 10.5px !important; margin-bottom: 16px !important; }
+            #readyBtn, #skipReadyBtn { padding: 11px 20px !important; font-size: 13px !important; }
+        }
+
+        /* ===== 新增：试看遮罩按钮移动端适配 ===== */
+        @media screen and (max-width: 768px) {
+            .preview-overlay .overlay-btn { padding: 10px 22px !important; font-size: 13.5px !important; }
+            .img-placeholder { padding: 18px 14px !important; }
+            .img-placeholder .ph-title { font-size: 14px !important; }
+        }
+
+        /* =====================================================================
+           v2.0 排版密度优化 & 多设备适配（统一追加在最后，按桌面 → 平板 → 手机分层）
+           ===================================================================== */
+        /* ---------- 桌面/大屏 ---------- */
+        body { padding: 14px; }
+        .container { max-width: 880px; padding: 26px 28px; border-radius: 22px; }
+        .lock-icon { font-size: 52px; margin-bottom: 12px; }
+        h1 { font-size: 26px; margin-top: 0; margin-bottom: 8px; }
+        .subtitle { margin-bottom: 22px; font-size: 1em; }
+        #passwordInput { padding: 13px 14px; margin-bottom: 14px; font-size: 15.5px; }
+        #submitBtn { padding: 14px; font-size: 16.5px; }
+        #previewBtn { padding: 12px 24px; font-size: 15px; margin-top: 10px; }
+        .divider { margin: 15px 0 11px; }
+
+        #hiddenContent { margin-top: 0; }
+        #hiddenContent > div:first-child { margin-bottom: 14px !important; }
+        #hiddenContent > div:first-child h1 { font-size: 24px !important; margin: 0 0 6px !important; }
+        #hiddenContent > div:first-child p { margin: 6px 0 0 !important; font-size: 0.95em !important; }
+        #hiddenContent > div:nth-child(2) { margin: 12px auto 6px !important; }
+        #hiddenContent > div:nth-child(2) button { font-size: 32px !important; line-height: 1 !important; }
+        #hiddenContent > div:nth-child(2) p { margin: 4px 0 0 !important; font-size: 12px !important; }
+        #hiddenContent > div:last-child { margin-top: 16px !important; }
+        #hiddenContent > div:last-child p { margin: 0 !important; font-size: 13.5px !important; }
+
+        .timeline { max-width: 760px; margin: 16px auto 8px; }
+        .timeline::after { width: 5px; margin-left: -2.5px; }
+        .timeline-item { padding: 9px 34px; }
+        .timeline-item::after { width: 20px; height: 20px; border-width: 4px; top: 20px; }
+        .timeline-item:nth-child(odd)::after { right: -10px; }
+        .timeline-item:nth-child(even)::after { left: -10px; }
+        .timeline-content { padding: 14px 16px; border-radius: 14px; box-shadow: 0 4px 12px rgba(0, 0, 0, 0.07); }
+        .timeline-item .date { font-size: 0.84em; line-height: 1.3; margin-bottom: 3px; letter-spacing: 0.4px; }
+        .timeline-item h3 { font-size: 1em; line-height: 1.4; margin-bottom: 5px; }
+        .timeline-item p { font-size: 0.93em; line-height: 1.62; margin-bottom: 4px; }
+        .timeline-content > p:last-child { margin-bottom: 0; }
+        .timeline-item img { max-height: 190px; border-radius: 10px; margin-top: 8px; }
+
+        /* 图片占位符改横向紧凑排版：图标 | 标题+吐槽 | 徽章 */
+        .img-placeholder {
+            display: grid;
+            grid-template-columns: auto 1fr auto;
+            column-gap: 10px;
+            row-gap: 2px;
+            align-items: center;
+            text-align: left;
+            margin-top: 8px;
+            padding: 11px 13px;
+            border-radius: 10px;
+        }
+        .img-placeholder .ph-icon { grid-column: 1; grid-row: 1 / span 2; margin: 0; font-size: 22px; line-height: 1; }
+        .img-placeholder .ph-title { grid-column: 2; grid-row: 1; margin: 0; font-size: 13.5px; line-height: 1.45; }
+        .img-placeholder .ph-joke { grid-column: 2; grid-row: 2; font-size: 12px; line-height: 1.5; }
+        .img-placeholder .ph-badge { grid-column: 3; grid-row: 1 / span 2; margin: 0; white-space: nowrap; font-size: 10.5px; padding: 2px 8px; }
+        .img-placeholder.photo-need-pwd { display: flex; justify-content: center; padding: 22px 14px; }
+
+        .preview-overlay { margin: 16px 0 10px; padding: 14px; border-radius: 14px; }
+        #returnToLoginBtn { margin: 14px auto 4px; padding: 9px 22px; font-size: 13px; }
+
+        /* 修改日志弹窗更紧凑 */
+        .modal-box { padding: 24px 22px 16px; border-radius: 20px; }
+        .modal-header { margin-bottom: 10px; padding-bottom: 9px; }
+        .modal-header h2 { font-size: 18px; }
+        .changelog-list li { padding: 8px 0; gap: 12px; font-size: 13px; line-height: 1.55; }
+        .modal-footer { margin-top: 10px; padding-top: 9px; }
+
+        /* 加载页：矮屏也能完整显示 */
+        #loadingOverlay { padding: 18px; overflow-y: auto; }
+        @media screen and (max-height: 640px) {
+            .loader { width: 68px; height: 68px; margin-bottom: 12px; }
+            .loader-emoji { font-size: 28px; }
+            .loader-title { font-size: 16px; margin-bottom: 6px; }
+            .loader-bar { margin-top: 14px; }
+            .loader-confirm { margin-top: 16px; }
+            .confirm-sub { margin-bottom: 3px; }
+            .confirm-note { margin-bottom: 12px; }
+        }
+
+        /* ---------- 平板 / 大手机（≤768px，单栏） ---------- */
+        @media screen and (max-width: 768px) {
+            body { padding: 10px !important; }
+            .container { max-width: 100% !important; padding: 18px 14px !important; border-radius: 18px !important; }
+            h1 { font-size: 22px !important; }
+            .subtitle { margin-bottom: 18px !important; font-size: 0.92em !important; }
+            #passwordInput { padding: 12px !important; font-size: 15px !important; margin-bottom: 14px !important; }
+            #submitBtn { padding: 13px !important; font-size: 15.5px !important; }
+            #previewBtn { padding: 11px !important; font-size: 14.5px !important; }
+
+            .timeline { max-width: 100% !important; margin: 12px auto 6px !important; }
+            .timeline::after { left: 26px !important; width: 4px !important; margin-left: -2px !important; }
+            .timeline-item { width: 100% !important; left: 0 !important; padding: 7px 14px 7px 56px !important; }
+            .timeline-item::after { left: 16px !important; right: auto !important; width: 18px !important; height: 18px !important; border-width: 4px !important; top: 18px !important; }
+            .timeline-content { padding: 12px 13px !important; border-radius: 12px !important; border-left: 4px solid #9b59b6 !important; border-right: none !important; }
+            .timeline-item .date { font-size: 12.5px !important; margin-bottom: 3px !important; }
+            .timeline-item h3 { font-size: 15px !important; margin-bottom: 4px !important; }
+            .timeline-item p { font-size: 14px !important; line-height: 1.58 !important; margin-bottom: 3px !important; }
+            .timeline-item img { max-height: 170px !important; }
+
+            .img-placeholder { padding: 11px 12px !important; column-gap: 9px !important; margin-top: 7px !important; }
+            .img-placeholder .ph-icon { margin: 0 !important; font-size: 21px !important; }
+            .img-placeholder .ph-title { font-size: 13px !important; }
+            .img-placeholder .ph-joke { font-size: 12px !important; }
+
+            #hiddenContent > div:first-child { margin-bottom: 10px !important; }
+            #hiddenContent > div:first-child h1 { font-size: 20px !important; }
+            #hiddenContent > div:first-child p { font-size: 13px !important; }
+            #hiddenContent > div:nth-child(2) { margin: 10px auto 4px !important; }
+            #hiddenContent > div:nth-child(2) button { font-size: 30px !important; }
+            #hiddenContent > div:last-child { margin-top: 14px !important; }
+            #hiddenContent > div:last-child p { font-size: 13px !important; }
+            .preview-overlay { margin: 14px 0 8px !important; padding: 12px !important; border-radius: 12px !important; font-size: 13.5px !important; }
+            .preview-overlay span { font-size: 24px !important; }
+        }
+
+        /* ---------- 小屏手机（≤540px，再收紧一档） ---------- */
+        @media screen and (max-width: 540px) {
+            body { padding: 8px !important; }
+            .container { padding: 14px 11px !important; border-radius: 14px !important; }
+            h1 { font-size: 20px !important; }
+            .lock-icon { font-size: 44px !important; }
+            .subtitle { margin-bottom: 14px !important; font-size: 0.88em !important; }
+
+            .timeline { margin: 10px auto 4px !important; }
+            .timeline::after { left: 20px !important; width: 4px !important; margin-left: -2px !important; }
+            .timeline-item { padding: 6px 8px 6px 42px !important; }
+            .timeline-item::after { left: 11px !important; right: auto !important; width: 16px !important; height: 16px !important; border-width: 3px !important; top: 15px !important; }
+            .timeline-content { padding: 11px !important; border-radius: 10px !important; }
+            .timeline-item .date { font-size: 12px !important; margin-bottom: 2px !important; }
+            .timeline-item h3 { font-size: 14.5px !important; margin-bottom: 3px !important; }
+            .timeline-item p { font-size: 13.5px !important; line-height: 1.56 !important; margin-bottom: 3px !important; }
+            .timeline-item img { max-height: 150px !important; border-radius: 8px !important; margin-top: 7px !important; }
+
+            .img-placeholder { grid-template-columns: auto 1fr !important; column-gap: 8px !important; padding: 9px 10px !important; margin-top: 7px !important; }
+            .img-placeholder .ph-icon { grid-row: 1 / span 2 !important; font-size: 19px !important; margin: 0 !important; }
+            .img-placeholder .ph-badge { display: none !important; }
+            .img-placeholder .ph-title { font-size: 12.5px !important; }
+            .img-placeholder .ph-joke { font-size: 11.5px !important; line-height: 1.45 !important; }
+            .img-placeholder.photo-need-pwd { display: flex !important; padding: 18px 10px !important; }
+
+            #hiddenContent > div:first-child { margin-bottom: 8px !important; }
+            #hiddenContent > div:first-child h1 { font-size: 18.5px !important; }
+            #hiddenContent > div:first-child p { font-size: 12.5px !important; }
+            #hiddenContent > div:nth-child(2) { margin: 8px auto 2px !important; }
+            #hiddenContent > div:nth-child(2) button { font-size: 28px !important; }
+            #hiddenContent > div:nth-child(2) p { font-size: 11.5px !important; }
+            #hiddenContent > div:last-child { margin-top: 12px !important; }
+            #hiddenContent > div:last-child p { font-size: 12.5px !important; }
+            .preview-overlay { margin: 12px 0 6px !important; padding: 11px !important; font-size: 12.5px !important; }
+            .preview-overlay span { font-size: 22px !important; }
+            .preview-overlay .overlay-btn { padding: 9px 18px !important; font-size: 12.5px !important; }
+            #returnToLoginBtn { margin: 12px auto 4px !important; padding: 8px 18px !important; font-size: 12px !important; }
         }
     </style>
 </head>
@@ -472,6 +901,18 @@
                 <button class="modal-close" id="modalCloseBtn">✕</button>
             </div>
             <ul class="changelog-list">
+                <li>
+                    <span class="changelog-version">v2.0</span>
+                    <span class="changelog-desc">
+                        <span class="tag add">更新</span> 2026.12.20 换上真实回忆与图片占位符 · 新增进入加载动画、返回密码页按钮、平安夜/圣诞限定试看 · 排版更紧凑
+                    </span>
+                </li>
+                <li>
+                    <span class="changelog-version">v1.6</span>
+                    <span class="changelog-desc">
+                        <span class="tag upgrade">优化</span> 20261212 试看后可返回解锁 · 图片本地化 · 视觉细节优化
+                    </span>
+                </li>
                 <li>
                     <span class="changelog-version">v1.5</span>
                     <span class="changelog-desc">
@@ -522,7 +963,27 @@
                 </li>
             </ul>
             <div class="modal-footer">
-                最后更新：2025年1月 · 送给萱萱的礼物 🎁
+                最后更新：2026年12月20日 · 送给萱萱的礼物 🎁
+            </div>
+        </div>
+    </div>
+
+    <!-- ===== 进入时间轴的过渡加载动画 ===== -->
+    <div id="loadingOverlay" aria-live="polite">
+        <div class="loader">
+            <div class="loader-spin"></div>
+            <div class="loader-emoji">🎧</div>
+        </div>
+        <div class="loader-title">拾取儇在你的生日礼物中掉落的道具</div>
+        <div class="loader-sub">拾取并使用，体验更佳～</div>
+        <div class="loader-bar"><i></i></div>
+        <div class="loader-confirm" id="loaderConfirm">
+            <p class="confirm-tip">如果你想获得最佳体验，拾取道具并按一下音量上键 🔊</p>
+            <p class="confirm-sub">音量键按一下就好，不用按到最大；心急的话也可以直接先看</p>
+            <p class="confirm-note">小提示：这么做是为了防止浏览器阻止自动播放音乐～</p>
+            <div class="confirm-btn-row">
+                <button id="readyBtn" type="button">🎧 我准备好了</button>
+                <button id="skipReadyBtn" type="button">👀 不管了，我想先看</button>
             </div>
         </div>
     </div>
@@ -532,7 +993,7 @@
         <div id="loginArea">
             <div style="text-align: center;">
                 <span class="lock-icon">🔐</span>
-                <h1>x的时光隧道</h1>
+                <h1>萱萱的时光隧道</h1>
                 <p class="subtitle">这里封存着我们共同的记忆<br>请输入专属密码，解锁我们的故事</p>
             </div>
 
@@ -546,11 +1007,11 @@
 
             <div class="divider">— 或 —</div>
             <button id="previewBtn">✨ 先看看片段</button>
-            <p style="color: #b2bec3; font-size: 0.85em; text-align: center; margin-top: 12px;">
+            <p id="previewHint" style="color: #b2bec3; font-size: 0.85em; text-align: center; margin-top: 12px;">
                 试看前两件事，完整内容需密码解锁
             </p>
             <p style="color: #b2bec3; font-size: 0.8em; text-align: center; margin-top: 8px;">
-                💡 提示：密码是中文，共7个字
+                💡 提示：密码是中文，共6个字
             </p>
         </div>
 
@@ -573,80 +1034,183 @@
             <div class="timeline" id="timelineContainer">
                 <div class="timeline-item preview-visible" data-index="0">
                     <div class="timeline-content">
-                        <div class="date">2022.08.15</div>
-                        <h3>第一次聊天</h3>
-                        <p>还记得是在新生群里，因为讨论一道数学题我们加上了好友。你开头第一句是“你好呀，我是萱萱”，我说“我是儇儇”。没想到，这就是我们故事的开始。</p>
+                        <div class="date">2025.3</div>
+                        <h3>故事的开始·人工智能开发校本课</h3>
+                        <p>没想到我们班居然还有个女生和我选了同一门校本课。起初我并不认识你，开学一两个月了还是认不出你的脸，不过你的包和口罩倒挺有辨识度。有次你让我帮你刷小智的固件，我后来才知道那就是你——这大概是我们第一次对话。</p>
                     </div>
                 </div>
 
                 <div class="timeline-item preview-visible" data-index="1">
                     <div class="timeline-content">
-                        <div class="date">2022.11.03</div>
-                        <h3>正式成为闺蜜</h3>
-                        <p>那天体育课下大雨，我们都没带伞，一起冲回教室。在路上你突然说：“我觉得我们很像，以后就当彼此的闺蜜吧！” 我毫不犹豫地点头。从那天起，“萱萱”和“儇儇”就成了绑定词。</p>
+                        <div class="date">2025.5</div>
+                        <h3>Swift组队</h3>
+                        <p>lms觉得我比较牛逼，想拉上你和我组队参加比赛。其实我并没有你们想象中那么牛逼，还从未开发过一个软件，但不好拒绝，也抱着试一试的心态同意了。虽然最后我们还是参加了单人赛创意组，但这次也算一个契机，让我们有了更多的交流。5.23 lms组建了QQ群，我们在里面畅所欲言，发现还挺聊得来的。</p>
+                        <!-- 真实图片到位后，把下面整块 .img-placeholder 换成 <img src="assets/xxx.jpg" alt="lms聊天记录截图" loading="lazy"> -->
+                        <div class="img-placeholder">
+                            <span class="ph-icon">📷</span>
+                            <div class="ph-title">这里本该有一张「lms 的聊天记录截图」</div>
+                            <div class="ph-joke">但主人把我遗弃了，只留下一句：自己脑补吧，反正很精彩。</div>
+                            <span class="ph-badge">图片占位 · 等主人认领</span>
+                        </div>
                     </div>
                 </div>
 
                 <div class="timeline-item preview-hidden" data-index="2">
                     <div class="timeline-content">
-                        <div class="date">2023.03.20</div>
-                        <h3>深夜里的安慰</h3>
-                        <p>我因为家里的事心情特别差，半夜给你发消息。你竟然秒回，陪我聊到凌晨三四点，说了很多鼓励的话。那句“儇儇勇敢飞，x勇相随”就是从这里来的。你是我最安心的港湾。</p>
+                        <div class="date">2025.6.18</div>
+                        <h3>我们加上了QQ&amp;全球发明大会备赛</h3>
+                        <p>准备初赛材料的时候，你们组员一直在拖进度，眼看时间不多了，你很着急却又很无力。我其实很心疼你，想做点力所能及的事，可惜帮不上你们什么忙。</p>
+                        <!-- 真实图片到位后，把下面整块 .img-placeholder 换成 <img src="assets/xxx.jpg" alt="QQ/备赛截图" loading="lazy"> -->
+                        <div class="img-placeholder">
+                            <span class="ph-icon">📷</span>
+                            <div class="ph-title">这里本该有一张「QQ 截图」</div>
+                            <div class="ph-joke">主人把我遗弃了，说重要截图要亲自保管，怕我泄露天机。</div>
+                            <span class="ph-badge">图片占位 · 等主人认领</span>
+                        </div>
                     </div>
                 </div>
 
                 <div class="timeline-item preview-hidden" data-index="3">
                     <div class="timeline-content">
-                        <div class="date">2023.10.01</div>
-                        <h3>第一张拍立得合照</h3>
-                        <p>国庆节一起出去玩，在咖啡馆用了店里的拍立得。虽然照片有点“糊”，但我们都笑得好开心。这张照片我一直放在笔袋里。就像我说的：<em>“照片是模糊的，但此刻并肩的温度，在我心里清晰如初。”</em></p>
-                        <img src="https://i.ibb.co/WZrmtF8/Screenshot-2024-08-21-at-20-48-36.png" alt="我们的拍立得合照"
-                             style="width: 100%; max-height: 220px; object-fit: cover; border-radius: 12px; margin-top: 12px; border: 1px solid #eee;">
+                        <div class="date">2025.6.27</div>
+                        <h3>加上了QQ小号</h3>
+                        <p>我用大号跟你们聊了一段时间，后来聊到了一些我妈不能看的私事，为了防止被狙击，我就用小号加上了你，我也算是放开了自己</p>
                     </div>
                 </div>
 
                 <div class="timeline-item preview-hidden" data-index="4">
                     <div class="timeline-content">
-                        <div class="date">2023.12.24</div>
-                        <h3>上次生日礼物</h3>
-                        <p>你送我的生日礼物和那封信，我看了无数遍。“昭昭如愿，岁岁安澜”是我听过最美的祝福。今年，轮到我来为你准备惊喜了。</p>
+                        <div class="date">2025.7</div>
+                        <h3>Swift夏令营&amp;ICC初赛</h3>
+                        <p>你说你很路痴，叫我带你去，实际上你也没那么路痴。反倒是我，玩手机坐错了方向，还是你发现的——也算见识了高峰期地铁的恐怖。当初线下相处其实还有点尴尬（现在不会了）。我们有了除班级合照外的第一张同框照片。</p>
+                        <!-- 真实图片到位后，把下面整块 .img-placeholder 换成 <img src="assets/xxx.jpg" alt="第一张同框合照" loading="lazy"> -->
+                        <div class="img-placeholder">
+                            <span class="ph-icon">📷</span>
+                            <div class="ph-title">这里本该有一张「我们的第一张同框合照」</div>
+                            <div class="ph-joke">主人把我遗弃了，说照片还在路上，先让这个框框替我们同框。</div>
+                            <span class="ph-badge">图片占位 · 等主人认领</span>
+                        </div>
                     </div>
                 </div>
 
                 <div class="timeline-item preview-hidden" data-index="5">
                     <div class="timeline-content">
-                        <div class="date">2024.??.??</div>
-                        <h3>未完待续...</h3>
+                        <div class="date">2025.7</div>
+                        <h3>儇的ICC国赛</h3>
+                        <p>很庆幸碰见了两个认识的老师作为了我的初赛评委，这大概多多少少也能为我助点力，我也是勉勉强强进入了国赛，当然我的腿环还需要不断的改善，可我父母根本就不支持我搞这些东西，也不支持我去郑州比赛，本身改作品就很头疼，我向你诉苦，是你一直在鼓励和支持我</p>
+                    </div>
+                </div>
+
+                <div class="timeline-item preview-hidden" data-index="6">
+                    <div class="timeline-content">
+                        <div class="date">2025.10</div>
+                        <h3>被在意的感觉</h3>
+                        <p>当时我奶奶走了，我晚自习其实脑子也没想什么，纯发呆，但这也被你发现了，你课间跑过来问我咋了，我很少被人这样关心，这样被人在意让我很感动</p>
+                    </div>
+                </div>
+
+                <div class="timeline-item preview-hidden" data-index="7">
+                    <div class="timeline-content">
+                        <div class="date">2025.12</div>
+                        <h3>运动会</h3>
+                        <p>12.14 你主动问我能不能拍拍立得 我们也是有了第一张真正意义的合照</p>
+                        <!-- 真实图片到位后，把下面整块 .img-placeholder 换成 <img src="assets/xxx.jpg" alt="12.14 拍立得合照" loading="lazy"> -->
+                        <div class="img-placeholder">
+                            <span class="ph-icon">📷</span>
+                            <div class="ph-title">这里本该有一张「12.14 的拍立得合照」</div>
+                            <div class="ph-joke">主人把我遗弃了，拍立得还没显影完（大概要显一年）。</div>
+                            <span class="ph-badge">图片占位 · 等主人认领</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="timeline-item preview-hidden" data-index="8">
+                    <div class="timeline-content">
+                        <div class="date">2025.12.23</div>
+                        <h3>儇的生日</h3>
+                        <p>这是我第二次收到朋友送的生日礼物（小时候有家长参与的不算），啊啊啊还给我整了小蛋糕！这是我迄今为止最难忘的一次生日，你写的信，看一次感动我一次。</p>
+                        <!-- 真实图片到位后，把下面整块 .img-placeholder 换成 <img src="assets/xxx.jpg" alt="生日礼物和小蛋糕照片" loading="lazy"> -->
+                        <div class="img-placeholder">
+                            <span class="ph-icon">📷</span>
+                            <div class="ph-title">这里本该有一张「生日礼物和小蛋糕的照片」</div>
+                            <div class="ph-joke">主人把我遗弃了，大概是蛋糕太香，先被吃掉了。</div>
+                            <span class="ph-badge">图片占位 · 等主人认领</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="timeline-item preview-hidden" data-index="9">
+                    <div class="timeline-content">
+                        <div class="date">2026.2</div>
+                        <h3>新年礼物</h3>
+                        <p>你给我拼了一个八音盒，每次我拿出来，别人看到的第一反应都是震惊，哈哈我也很自豪有你这样的好朋友，就让别人羡慕去吧</p>
+                        <!-- 真实图片到位后，把下面整块 .img-placeholder 换成 <img src="assets/xxx.jpg" alt="八音盒礼物照片" loading="lazy"> -->
+                        <div class="img-placeholder">
+                            <span class="ph-icon">📷</span>
+                            <div class="ph-title">这里本该有一张「八音盒礼物的照片」</div>
+                            <div class="ph-joke">主人把我遗弃了，说八音盒还在转，照片正跟着旋律排队。</div>
+                            <span class="ph-badge">图片占位 · 等主人认领</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="timeline-item preview-hidden" data-index="10">
+                    <div class="timeline-content">
+                        <div class="date">……</div>
+                        <h3>主人的手稿</h3>
+                        <p>主人太懒了，剩下的内容还停留在主人的手稿中呢</p>
+                    </div>
+                </div>
+
+                <div class="timeline-item preview-hidden" data-index="11">
+                    <div class="timeline-content">
+                        <div class="date">未完待续...</div>
+                        <h3>未完待续</h3>
                         <p>我们的故事还在继续。期待和你一起写下未来的每一个章节。</p>
                     </div>
                 </div>
             </div>
 
             <div id="previewOverlay" class="preview-overlay" style="display: none;">
-                <span>🔒</span>
-                后面的故事已被锁定<br>
-                <small style="color: #8e44ad;">输入密码即可解锁全部回忆</small>
+                <span id="overlayIcon">🔒</span>
+                <div id="overlayTitle" style="font-weight: 700;">后面的故事已被锁定</div>
+                <small id="overlaySub" style="color: #8e44ad;">输入密码即可解锁全部回忆</small><br>
+                <button class="overlay-btn" id="backToLoginBtn" type="button">🔑 我有密码，去解锁</button>
             </div>
 
             <audio id="bgm" loop preload="auto" style="display: none;">
-                <source src="Musics/银河列车钢琴版.mp3" type="audio/mpeg">
+                <source src="Musics/galaxy-train-piano.mp3" type="audio/mpeg">
             </audio>
 
             <div style="text-align: center; margin-top: 30px; color: #888; font-style: italic;">
-                <p>—— 时光会走远，但回忆永存。生日快乐，x！ ——</p>
+                <p>—— 时光会走远，但回忆永存。生日快乐，萱萱！ ——</p>
             </div>
+
+            <button id="returnToLoginBtn" type="button">🔒 返回输入密码页面</button>
         </div>
     </div>
 
     <!-- ===== 核心脚本 ===== -->
     <script>
         // ---------- 密码解锁 ----------
-        const correctPassword = "天空没有极限";
+        // 密码按码点存储，源码里不出现明文（只防随手查看，不是加密）
+        const PWD_CODES = [22825, 31354, 27809, 26377, 26497, 38480];
+        const UNLOCK_KEY = 'timeline_unlocked';
         const loginArea = document.getElementById('loginArea');
         const hiddenContent = document.getElementById('hiddenContent');
         const passwordInput = document.getElementById('passwordInput');
         const errorMsg = document.getElementById('errorMsg');
         const submitBtn = document.getElementById('submitBtn');
+        const previewOverlay = document.getElementById('previewOverlay');
+        const backToLoginBtn = document.getElementById('backToLoginBtn');
+
+        // sessionStorage 在隐私模式 / 特殊环境下可能抛错，统一兜底
+        function markUnlocked() {
+            try { sessionStorage.setItem(UNLOCK_KEY, '1'); } catch (e) {}
+        }
+        function hasUnlocked() {
+            try { return sessionStorage.getItem(UNLOCK_KEY) === '1'; } catch (e) { return false; }
+        }
 
         const togglePwdBtn = document.getElementById('togglePwdBtn');
         let pwdVisible = false;
@@ -663,15 +1227,84 @@
             passwordInput.focus();
         });
 
-        function unlockFull() {
+        // ---------- 进入时间轴：5 秒过渡加载 → 原地等待手动确认 ----------
+        const loadingOverlay = document.getElementById('loadingOverlay');
+        const readyBtn = document.getElementById('readyBtn');
+        const skipReadyBtn = document.getElementById('skipReadyBtn');
+        const returnToLoginBtn = document.getElementById('returnToLoginBtn');
+        let loadingTimer = null;
+        let bgmTimer = null;
+        let pendingReveal = null;
+        const LOADING_MS = 5000;
+        const BGM_DELAY_MS = 2000;
+
+        function revealTimeline(onDone) {
             loginArea.style.display = 'none';
+            hiddenContent.style.display = 'none';
+            hiddenContent.classList.remove('shown');
+            pendingReveal = onDone || null;
+            // 重置加载动画：去掉 done 状态并重排，保证每次进入都完整播满 5 秒
+            loadingOverlay.classList.remove('active', 'done');
+            void loadingOverlay.offsetWidth;
+            loadingOverlay.classList.add('active');
+            // 加载开始 2 秒后先尝试播放 BGM（可能被浏览器拦截，所以后面还留了手动确认）
+            clearTimeout(bgmTimer);
+            bgmTimer = setTimeout(function () {
+                if (loadingOverlay.classList.contains('active')) tryPlayBGM();
+            }, BGM_DELAY_MS);
+            // 动画走完后不自动进入，停留在加载页等待用户点确认
+            clearTimeout(loadingTimer);
+            loadingTimer = setTimeout(function () {
+                if (loadingOverlay.classList.contains('active')) {
+                    loadingOverlay.classList.add('done');
+                }
+            }, LOADING_MS);
+        }
+
+        // 真正揭开时间轴（手动确认后调用）
+        function finishTimeline() {
+            if (!loadingOverlay.classList.contains('active')) return;
+            clearTimeout(bgmTimer);
+            clearTimeout(loadingTimer);
+            loadingOverlay.classList.remove('active', 'done');
             hiddenContent.style.display = 'block';
-            window.location.hash = 'unlocked';
-            document.querySelectorAll('.timeline-item').forEach(item => {
-                item.classList.remove('preview-hidden');
-                item.classList.remove('preview-visible');
+            void hiddenContent.offsetWidth; // 触发重排，让淡入动画可以重播
+            hiddenContent.classList.add('shown');
+            const cb = pendingReveal;
+            pendingReveal = null;
+            if (typeof cb === 'function') cb();
+        }
+
+        // 「我准备好了」/ 音量上键：借用户手势确保 BGM 能播出来；「不管了」直接进。详见上方加载流程。
+        readyBtn.addEventListener('click', function () {
+            tryPlayBGM();
+            finishTimeline();
+        });
+        // 「不管了，我想先看」：直接进入，不强行放音乐
+        skipReadyBtn.addEventListener('click', function () {
+            finishTimeline();
+        });
+        // 部分设备（带音量键的键盘/遥控器）按下音量上键也等同于点了「我准备好了」
+        document.addEventListener('keydown', function (e) {
+            if (!loadingOverlay.classList.contains('done')) return;
+            if (e.key === 'AudioVolumeUp' || e.key === 'VolumeUp') {
+                e.preventDefault();
+                tryPlayBGM();
+                finishTimeline();
+            }
+        });
+
+        function unlockFull() {
+            markUnlocked();
+            revealTimeline(function () {
+                document.querySelectorAll('.timeline-item').forEach(item => {
+                    item.classList.remove('preview-hidden');
+                });
+                document.querySelectorAll('.img-placeholder, .timeline-item img').forEach(el => {
+                    el.classList.remove('photo-need-pwd', 'photo-locked');
+                });
+                previewOverlay.style.display = 'none';
             });
-            document.getElementById('previewOverlay').style.display = 'none';
         }
 
         submitBtn.addEventListener('click', checkPassword);
@@ -679,9 +1312,17 @@
             if (e.key === 'Enter') checkPassword();
         });
 
+        function isPasswordCorrect(value) {
+            const chars = Array.from(value.trim());
+            if (chars.length !== PWD_CODES.length) return false;
+            return chars.every(function (ch, i) {
+                return ch.codePointAt(0) === PWD_CODES[i];
+            });
+        }
+
         function checkPassword() {
-            const input = passwordInput.value;
-            if (input === correctPassword) {
+            if (isPasswordCorrect(passwordInput.value)) {
+                errorMsg.textContent = '';
                 unlockFull();
             } else {
                 errorMsg.textContent = '密码不对哦，再想想吧~';
@@ -690,10 +1331,48 @@
             }
         }
 
+        // 返回输入密码页面（试看遮罩里的按钮 + 页面底部的返回按钮共用）
+        function goToLogin() {
+            clearTimeout(loadingTimer);
+            clearTimeout(bgmTimer);
+            pendingReveal = null;
+            loadingOverlay.classList.remove('active', 'done');
+            previewOverlay.style.display = 'none';
+            hiddenContent.style.display = 'none';
+            hiddenContent.classList.remove('shown');
+            loginArea.style.display = 'block';
+            errorMsg.textContent = '';
+            passwordInput.value = '';
+            try { sessionStorage.removeItem(UNLOCK_KEY); } catch (e) {}
+            document.querySelectorAll('.timeline-item').forEach(item => {
+                item.classList.remove('preview-hidden');
+            });
+            document.querySelectorAll('.img-placeholder, .timeline-item img').forEach(el => {
+                el.classList.remove('photo-need-pwd', 'photo-locked');
+            });
+            audio.pause();
+            isMuted = false;
+            audio.muted = false;
+            muteToggleBtn.textContent = '🔇';
+            musicHint.textContent = '点击图标切换静音';
+            passwordInput.focus();
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        backToLoginBtn.addEventListener('click', goToLogin);
+        returnToLoginBtn.addEventListener('click', goToLogin);
+
         window.onload = function() {
+            // 兼容旧链接：#unlocked 不再能当口令用，直接清掉
             if (window.location.hash === '#unlocked') {
+                history.replaceState(null, '', window.location.pathname + window.location.search);
+            }
+            if (hasUnlocked()) {
                 unlockFull();
-                setTimeout(tryPlayBGM, 300);
+            }
+            if (isSpecialPreviewDay()) {
+                previewBtn.textContent = '✨ 今日限定试看';
+                previewHint.textContent = '限时开放全文试看，照片需密码解锁';
             }
             if (passwordInput) {
                 passwordInput.style.webkitTextSecurity = 'disc';
@@ -702,22 +1381,62 @@
 
         // ---------- 试看模式 ----------
         const previewBtn = document.getElementById('previewBtn');
-        const previewOverlay = document.getElementById('previewOverlay');
+        const overlayIcon = document.getElementById('overlayIcon');
+        const overlayTitle = document.getElementById('overlayTitle');
+        const overlaySub = document.getElementById('overlaySub');
+        const previewHint = document.getElementById('previewHint');
+
+        // 读取手机（本机）时间：2026.12.20（调试）/ 12.24 / 12.25 限时开放全文试看（照片仍需密码）
+        function isSpecialPreviewDay() {
+            const now = new Date();
+            return now.getFullYear() === 2026 && (now.getMonth() + 1) === 12 &&
+                   (now.getDate() === 20 || now.getDate() === 24 || now.getDate() === 25);
+        }
+
+        function lockAllPhotos() {
+            // 目前还没有真实照片：占位符按解锁状态正常展示；等真实 <img> 放进来了再锁
+            document.querySelectorAll('.timeline-item img').forEach(el => el.classList.add('photo-locked'));
+        }
+        function unlockAllPhotos() {
+            document.querySelectorAll('.img-placeholder, .timeline-item img').forEach(el => {
+                el.classList.remove('photo-need-pwd', 'photo-locked');
+            });
+        }
+
+        function setOverlayMode(special) {
+            if (special) {
+                overlayIcon.textContent = '✨';
+                overlayTitle.textContent = '今日限定 · 全文限时试看已开启';
+                overlaySub.textContent = '照片需输入密码后才能观看';
+                backToLoginBtn.textContent = '🔑 我要看照片，去解锁';
+            } else {
+                overlayIcon.textContent = '🔒';
+                overlayTitle.textContent = '后面的故事已被锁定';
+                overlaySub.textContent = '输入密码即可解锁全部回忆';
+                backToLoginBtn.textContent = '🔑 我有密码，去解锁';
+            }
+        }
 
         previewBtn.addEventListener('click', function() {
-            loginArea.style.display = 'none';
-            hiddenContent.style.display = 'block';
-
-            document.querySelectorAll('.timeline-item').forEach(item => {
-                if (item.classList.contains('preview-visible')) {
-                    item.classList.remove('preview-hidden');
+            const special = isSpecialPreviewDay();
+            revealTimeline(function () {
+                document.querySelectorAll('.timeline-item').forEach(item => {
+                    if (special) {
+                        item.classList.remove('preview-hidden');
+                    } else if (item.classList.contains('preview-visible')) {
+                        item.classList.remove('preview-hidden');
+                    } else {
+                        item.classList.add('preview-hidden');
+                    }
+                });
+                if (special) {
+                    lockAllPhotos();
                 } else {
-                    item.classList.add('preview-hidden');
+                    unlockAllPhotos();
                 }
+                setOverlayMode(special);
+                previewOverlay.style.display = 'block';
             });
-
-            previewOverlay.style.display = 'block';
-            tryPlayBGM();
         });
 
         // ---------- 音乐控制 ----------
@@ -742,12 +1461,6 @@
                 });
             }
         }
-
-        window.addEventListener('hashchange', function() {
-            if (window.location.hash === '#unlocked') {
-                tryPlayBGM();
-            }
-        });
 
         muteToggleBtn.addEventListener('click', function() {
             isMuted = !isMuted;
