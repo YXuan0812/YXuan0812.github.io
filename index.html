@@ -45,7 +45,9 @@
             transition: transform 0.2s, box-shadow 0.2s;
         }
         #submitBtn:hover { transform: translateY(-3px); box-shadow: 0 7px 14px rgba(155, 89, 182, 0.4); }
-        #errorMsg { color: #ff7675; margin-top: 15px; text-align: center; font-weight: bold; min-height: 22px; }
+        #errorMsg { color: #ff7675; text-align: center; font-weight: bold; min-height: 0; }
+        #errorMsg:empty { display: none; }
+        #errorMsg:not(:empty) { margin-top: 10px; }
         #hiddenContent { display: none; margin-top: 40px; }
 
         #togglePwdBtn {
@@ -562,7 +564,7 @@
                 transform: translateY(-50%) !important;
             }
             .divider {
-                margin: 16px 0 12px !important;
+                margin: 14px 0 10px !important;
             }
             .pwd-wrapper + p {
                 font-size: 0.75em !important;
@@ -747,7 +749,7 @@
         #passwordInput { padding: 13px 14px; margin-bottom: 14px; font-size: 15.5px; }
         #submitBtn { padding: 14px; font-size: 16.5px; }
         #previewBtn { padding: 12px 24px; font-size: 15px; margin-top: 10px; }
-        .divider { margin: 15px 0 11px; }
+        .divider { margin: 14px 0 10px; }
 
         #hiddenContent { margin-top: 0; }
         #hiddenContent > div:first-child { margin-bottom: 14px !important; }
@@ -902,6 +904,12 @@
             </div>
             <ul class="changelog-list">
                 <li>
+                    <span class="changelog-version">v2.1</span>
+                    <span class="changelog-desc">
+                        <span class="tag fix">急眼</span> 2026.12.24 00:41 作者急眼了，删除了密码提示，并且修改了一些错误
+                    </span>
+                </li>
+                <li>
                     <span class="changelog-version">v2.0</span>
                     <span class="changelog-desc">
                         <span class="tag add">更新</span> 2026.12.20 换上真实回忆与图片占位符 · 新增进入加载动画、返回密码页按钮、平安夜/圣诞限定试看 · 排版更紧凑
@@ -963,7 +971,7 @@
                 </li>
             </ul>
             <div class="modal-footer">
-                最后更新：2026年12月20日 · 送给萱萱的礼物 🎁
+                最后更新：2026年12月24日 · 送给萱萱的礼物 🎁
             </div>
         </div>
     </div>
@@ -1001,6 +1009,9 @@
                 <input type="text" id="passwordInput" placeholder="请输入密码..." autocomplete="off" inputmode="text">
                 <button id="togglePwdBtn" type="button" aria-label="切换密码可见">👁️</button>
             </div>
+            <p style="color: #b2bec3; font-size: 0.8em; text-align: center; margin-top: 8px; margin-bottom: 10px;">
+                💡 密码提示：别问了，问就是作者急眼了，提示已经没了
+            </p>
 
             <button id="submitBtn">进入时光隧道</button>
             <div id="errorMsg"></div>
@@ -1009,9 +1020,6 @@
             <button id="previewBtn">✨ 先看看片段</button>
             <p id="previewHint" style="color: #b2bec3; font-size: 0.85em; text-align: center; margin-top: 12px;">
                 试看前两件事，完整内容需密码解锁
-            </p>
-            <p style="color: #b2bec3; font-size: 0.8em; text-align: center; margin-top: 8px;">
-                💡 提示：密码是中文，共6个字
             </p>
         </div>
 
@@ -1049,8 +1057,8 @@
                         <div class="img-placeholder">
                             <span class="ph-icon">📷</span>
                             <div class="ph-title">这里本该有一张「lms 的聊天记录截图」</div>
-                            <div class="ph-joke">但主人把我遗弃了，只留下一句：自己脑补吧，反正很精彩。</div>
-                            <span class="ph-badge">图片占位 · 等主人认领</span>
+                            <div class="ph-joke">但作者把我遗弃了，只留下一句：自己脑补吧，反正很精彩。</div>
+                            <span class="ph-badge">图片占位 · 等作者认领</span>
                         </div>
                     </div>
                 </div>
@@ -1064,8 +1072,8 @@
                         <div class="img-placeholder">
                             <span class="ph-icon">📷</span>
                             <div class="ph-title">这里本该有一张「QQ 截图」</div>
-                            <div class="ph-joke">主人把我遗弃了，说重要截图要亲自保管，怕我泄露天机。</div>
-                            <span class="ph-badge">图片占位 · 等主人认领</span>
+                            <div class="ph-joke">作者把我遗弃了，说重要截图要亲自保管，怕我泄露天机。</div>
+                            <span class="ph-badge">图片占位 · 等作者认领</span>
                         </div>
                     </div>
                 </div>
@@ -1087,8 +1095,8 @@
                         <div class="img-placeholder">
                             <span class="ph-icon">📷</span>
                             <div class="ph-title">这里本该有一张「我们的第一张同框合照」</div>
-                            <div class="ph-joke">主人把我遗弃了，说照片还在路上，先让这个框框替我们同框。</div>
-                            <span class="ph-badge">图片占位 · 等主人认领</span>
+                            <div class="ph-joke">作者把我遗弃了，说照片还在路上，先让这个框框替我们同框。</div>
+                            <span class="ph-badge">图片占位 · 等作者认领</span>
                         </div>
                     </div>
                 </div>
@@ -1118,8 +1126,8 @@
                         <div class="img-placeholder">
                             <span class="ph-icon">📷</span>
                             <div class="ph-title">这里本该有一张「12.14 的拍立得合照」</div>
-                            <div class="ph-joke">主人把我遗弃了，拍立得还没显影完（大概要显一年）。</div>
-                            <span class="ph-badge">图片占位 · 等主人认领</span>
+                            <div class="ph-joke">作者把我遗弃了，拍立得还没显影完（大概要显一年）。</div>
+                            <span class="ph-badge">图片占位 · 等作者认领</span>
                         </div>
                     </div>
                 </div>
@@ -1133,8 +1141,8 @@
                         <div class="img-placeholder">
                             <span class="ph-icon">📷</span>
                             <div class="ph-title">这里本该有一张「生日礼物和小蛋糕的照片」</div>
-                            <div class="ph-joke">主人把我遗弃了，大概是蛋糕太香，先被吃掉了。</div>
-                            <span class="ph-badge">图片占位 · 等主人认领</span>
+                            <div class="ph-joke">作者把我遗弃了，大概是蛋糕太香，先被吃掉了。</div>
+                            <span class="ph-badge">图片占位 · 等作者认领</span>
                         </div>
                     </div>
                 </div>
@@ -1148,8 +1156,8 @@
                         <div class="img-placeholder">
                             <span class="ph-icon">📷</span>
                             <div class="ph-title">这里本该有一张「八音盒礼物的照片」</div>
-                            <div class="ph-joke">主人把我遗弃了，说八音盒还在转，照片正跟着旋律排队。</div>
-                            <span class="ph-badge">图片占位 · 等主人认领</span>
+                            <div class="ph-joke">作者把我遗弃了，说八音盒还在转，照片正跟着旋律排队。</div>
+                            <span class="ph-badge">图片占位 · 等作者认领</span>
                         </div>
                     </div>
                 </div>
@@ -1157,8 +1165,8 @@
                 <div class="timeline-item preview-hidden" data-index="10">
                     <div class="timeline-content">
                         <div class="date">……</div>
-                        <h3>主人的手稿</h3>
-                        <p>主人太懒了，剩下的内容还停留在主人的手稿中呢</p>
+                        <h3>作者的手稿</h3>
+                        <p>作者太懒了，剩下的内容还停留在作者的手稿中呢</p>
                     </div>
                 </div>
 
